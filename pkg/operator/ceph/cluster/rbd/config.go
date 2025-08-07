@@ -58,17 +58,7 @@ func (r *ReconcileCephRBDMirror) generateKeyring(clusterInfo *client.ClusterInfo
 	if err != nil {
 		return "", err
 	}
-
-	// Delete legacy key store for upgrade from Rook v0.9.x to v1.0.x
-	err = r.context.Clientset.CoreV1().Secrets(clusterInfo.Namespace).Delete(r.opManagerContext, daemonConfig.ResourceName, metav1.DeleteOptions{})
-	if err != nil {
-		if kerrors.IsNotFound(err) {
-			logger.Debugf("legacy rbd-mirror key %q is already removed", daemonConfig.ResourceName)
-		} else {
-			logger.Warningf("legacy rbd-mirror key %q could not be removed. %v", daemonConfig.ResourceName, err)
-		}
-	}
-
+	
 	keyring := fmt.Sprintf(keyringTemplate, daemonConfig.DaemonID, key)
 	return s.CreateOrUpdate(daemonConfig.ResourceName, keyring)
 }
